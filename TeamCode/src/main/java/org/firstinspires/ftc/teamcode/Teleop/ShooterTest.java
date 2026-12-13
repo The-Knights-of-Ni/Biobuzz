@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Vision.Vision;
 import org.firstinspires.ftc.teamcode.Util.AllianceColor;
 import org.firstinspires.ftc.teamcode.Util.Vector;
 import org.firstinspires.ftc.vision.VisionProcessor;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.Vision;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,6 +38,7 @@ public class ShooterTest extends LinearOpMode{
     DcMotor frontRightMotor;
     DcMotor backRightMotor;
     double ShootMotorPower = 0.55;
+    double angleTolerance = 10.0;
 
     Servo kicker;
 
@@ -56,6 +58,7 @@ public class ShooterTest extends LinearOpMode{
     private static final double BASE_I = 0.0;
     private static final double BASE_D = 2.0;
     private static final double BASE_F = 11.7;
+
 
     private void initOpMode() {
         // Initialize DC motor objects
@@ -134,6 +137,7 @@ public class ShooterTest extends LinearOpMode{
         boolean lastPollenOn = false;
 
         Vision camera = new Vision(telemetry, hardwareMap, AllianceColor.BLUE);
+        camera.initDetectionPipelinePublic();
 
         while (opModeIsActive()){
             // Clears cache to refresh data
@@ -237,7 +241,29 @@ public class ShooterTest extends LinearOpMode{
                 telemetry.addLine("Thou hath been smited with blindness");
             }
 
-            camera.getRobotPosition();
+            double tagBearing = camera.getRobotPosition(); // if it doesn't detect anything it returns 0 and is always within tolerance
+            if(gamepad1.rightBumperWasPressed()){
+                telemetry.addData("READ THIS --> Current tag bearing: ", tagBearing);
+                // Last year's shooting code to reference when the turret is finished (rotate turret based upon the bearing with the autocorrect; bot might be moving but still applicable [citation needed])
+                // https://github.com/The-Knights-of-Ni/Decode/blob/main/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Auto/AutoFolsomBlueFar.java#L123
+
+                // placeholder that isn't useful rn, drive train is unfinished as of this writing
+//                if(tagBearing<angleTolerance && tagBearing>-angleTolerance){
+//                    // for future me: make this using odometry or some other method that will not age like milk when the bot is aiming whilst moving normally
+//                    frontLeftMotor.setPower(0);
+//                    frontRightMotor.setPower(0);
+//                    backLeftMotor.setPower(0);
+//                    backRightMotor.setPower(0);
+//                }
+//                else{
+//                    double sign = 1;
+//                    if(tagBearing<0) sign = -1;
+//                    frontLeftMotor.setPower(100*sign);
+//                    frontRightMotor.setPower(-100*sign);
+//                    backLeftMotor.setPower(100*sign);
+//                    backRightMotor.setPower(-100*sign);
+//                }
+            }
 
             telemetry.update();
         }

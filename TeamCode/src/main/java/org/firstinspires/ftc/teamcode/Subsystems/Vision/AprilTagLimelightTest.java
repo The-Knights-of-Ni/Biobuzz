@@ -68,6 +68,7 @@ public class AprilTagLimelightTest {
         detectRed = false;
         detectBlue = false;
         telemetry.addLine("Limelight is limelighting");
+
         if (llResult != null && llResult.isValid()) {
             Pose3D botPose = llResult.getBotpose_MT2();
             List<LLResultTypes.FiducialResult> res = llResult.getFiducialResults();
@@ -77,41 +78,50 @@ public class AprilTagLimelightTest {
 
             telemetry.addLine("We see the vision...");
 
+            double tx = llResult.getTx();
+            double ty = llResult.getTy();
+            double ta = llResult.getTa();
+            telemetry.addData("Target X: ", tx);
+            telemetry.addData("Target Y: ", ty);
+            telemetry.addData("Target A: ", ta);
+
+
+            // old april tag detection (not useful anymore)
             // String data1 = String.format(Locale.US, "{Botpose: %s, X (mm): %.3f, Y (mm): %.3f, Heading (deg): %.3f}", botPose.toString(), botXmm, botYmm, botHeadingDeg);
             // telemetry.addData("", data1);
 
-            for(int i = 0; i<res.size(); i++){
-                targetX = res.get(i).getTargetXDegrees();
-                targetY = res.get(i).getTargetYDegrees();
-
-                distance = getDistanceFromTags(res.get(i));
-
-//                String data = String.format(Locale.US, "{ID: %d, Distance: %.3f, Target X: %.3f, Target Y: %.3f, Area: %.5f}",
-//                        res.get(i).getFiducialId(), distance,  targetX, targetY, res.get(i).getTargetArea());
-                String data = String.format(Locale.US, "ID: %d, Distance: %.2f, Target X: %.2f",
-                        res.get(i).getFiducialId(), distance,  targetX);
-                telemetry.addData("", data);
-
-                detectMotif = true;
-                if(res.get(i).getFiducialId() < 24 && res.get(i).getFiducialId() > 20){
-                    motif = res.get(i);
-
-                }
-                else if(res.get(i).getFiducialId() == 24){
-                    // red
-                    detectRed = true;
-                    redGoal = res.get(i);
-                }
-                else if(res.get(i).getFiducialId() == 20){
-                    // blue
-                    detectBlue = true;
-                    blueGoal = res.get(i);
-                }
-            }
+//            for(int i = 0; i<res.size(); i++){
+//                targetX = res.get(i).getTargetXDegrees();
+//                targetY = res.get(i).getTargetYDegrees();
+//
+//                distance = getDistanceFromTags(res.get(i));
+//
+////                String data = String.format(Locale.US, "{ID: %d, Distance: %.3f, Target X: %.3f, Target Y: %.3f, Area: %.5f}",
+////                        res.get(i).getFiducialId(), distance,  targetX, targetY, res.get(i).getTargetArea());
+//                String data = String.format(Locale.US, "ID: %d, Distance: %.2f, Target X: %.2f",
+//                        res.get(i).getFiducialId(), distance,  targetX);
+//                telemetry.addData("", data);
+//
+//                detectMotif = true;
+//                if(res.get(i).getFiducialId() < 24 && res.get(i).getFiducialId() > 20){
+//                    motif = res.get(i);
+//
+//                }
+//                else if(res.get(i).getFiducialId() == 24){
+//                    // red
+//                    detectRed = true;
+//                    redGoal = res.get(i);
+//                }
+//                else if(res.get(i).getFiducialId() == 20){
+//                    // blue
+//                    detectBlue = true;
+//                    blueGoal = res.get(i);
+//                }
+//            }
 
         }
         else if(llResult == null) {
-            telemetry.addLine("Null results :(");
+            telemetry.addLine("Null results :[");
         }
         else{
             telemetry.addLine(llResult.toString());

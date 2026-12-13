@@ -68,7 +68,10 @@ public class Vision extends Subsystem {
         // EasyOpenCV while the VisionPortal in aprilTagDetectionThread already owns it.
     }
 
-    public void getRobotPosition() {
+
+    // POSITIVE BEARING: turn left to get to 0
+    // NEGATIVE BEARING: turn right to get to 0
+    public double getRobotPosition() {
         telemetry.addLine("Getting robot position");
         List<AprilTagDetection> tags = aprilTagDetectionThread.currentDetections;
        // Vector position = null;
@@ -83,11 +86,13 @@ public class Vision extends Subsystem {
                 telemetry.addLine(String.format("ID %d", singleDet.id));
                 if (singleDet.ftcPose != null) {
                     addPoseTelemetry(singleDet.ftcPose);
+                    return singleDet.ftcPose.bearing;
                 } else {
                     // ftcPose is only computed for tags whose ID is in the processor's tag library
                     telemetry.addLine("No pose (tag not in library)");
                 }
                 // TBD
+                return 0.0;
             }
             else if(tag instanceof AprilTagClusterDetection){
                 telemetry.addLine("Cluster tag detected");
@@ -99,9 +104,11 @@ public class Vision extends Subsystem {
                 telemetry.addData("Field location: ", fieldPosition);
                 telemetry.addData("Cluster", "%s (%d%% found)", clusterDet.metadata.name, clusterDet.percentClusterFound);
                 addPoseTelemetry(clusterDet.ftcPose);
+                return clusterDet.ftcPose.bearing; // return the angle between center line of pov and vector to the center of the tag(s)
                 // id of elements in clusterDet.metadata.clusterMembers
             }
         }
+        return 0.0;
         //return position;
     }
     private void addPoseTelemetry(AprilTagPoseFtc pose) {
@@ -111,6 +118,7 @@ public class Vision extends Subsystem {
         telemetry.addData("XYZ (in)", "%.1f  %.1f  %.1f", pose.x, pose.y, pose.z);
         telemetry.addData("PRY (deg)", "%.1f  %.1f  %.1f", pose.pitch, pose.roll, pose.yaw);
     }
+
 
     public void initDetectionPipelinePublic() {
         initDetectionPipeline();
